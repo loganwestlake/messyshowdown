@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messy Showdown - Premium Control Panel</title>
+    <!-- Lucide Icons Integration -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-main: #050508;
+            --bg-card: #0d0d12;
+            --bg-accent: #14141f;
+            --border-color: #1f1f2e;
+            --text-main: #ffffff;
+            --text-muted: #8ed0ff2b;
+            --text-real-muted: #7c7c93;
+            --accent-glow: #38bdf8;
+            --red-alert: #f43f5e;
+            --green-success: #10b981;
+            --warning-gold: #fbbf24;
+            --panel-radius: 12px;
+            --transition-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient background glow points */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -10%;
+            left: 25%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        header {
+            background: rgba(13, 13, 18, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            animation: slideDown 0.5s var(--transition-smooth);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-glow);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-glow);
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 1rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .host-config {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            background: var(--bg-accent);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .config-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .config-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-real-muted);
+            font-weight: 600;
+        }
+
+        .config-group input {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.35rem 0.5rem;
+            border-radius: 6px;
+            width: 65px;
+            text-align: center;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .config-group input:focus {
+            border-color: var(--accent-glow);
+        }
+
+        .gear-btn {
+            background: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            color: var(--text-real-muted);
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s var(--transition-smooth);
+        }
+
+        .gear-btn:hover {
+            color: var(--text-main);
+            border-color: var(--text-real-muted);
+            transform: rotate(45deg);
+        }
+
+        /* Full-Screen Settings Dashboard View Overlay */
+        .settings-full-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: blur(16px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.4s var(--transition-smooth);
+        }
+
+        .settings-full-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .settings-dashboard {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 900px;
+            border-radius: var(--panel-radius);
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+            transform: scale(0.95);
+            transition: transform 0.4s var(--transition-smooth);
+        }
+
+        .settings-full-overlay.open .settings-dashboard {
+            transform: scale(1);
+        }
+
+        .settings-top-nav {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 2rem;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 350px 370px;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Left Side: Spotlight Stage */
+        .stage-container {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            border-right: 1px solid var(--border-color);
+            animation: fadeIn 0.6s var(--transition-smooth) 0.1s both;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-real-muted);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .main-stage {
+            flex: 1;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--panel-radius);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.6);
+        }
+
+        .video-placeholder {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #11111a 0%, #08080c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .avatar-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--bg-accent);
+            border: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.25rem;
+            font-weight: 800;
+            box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+            transition: all 0.5s var(--transition-smooth);
+        }
+
+        .main-stage.active-host-speaking .avatar-circle {
+            border-color: var(--accent-glow);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.2), 0 16px 32px rgba(0,0,0,0.4);
+        }
+
+        .stage-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            background: linear-gradient(transparent, rgba(5,5,8,0.95));
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .speaker-info .name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.5px;
+        }
+
+        .speaker-info .status {
+            font-size: 0.8rem;
+            color: var(--accent-glow);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 600;
+        }
+
+        .timer-box {
+            background: rgba(20, 20, 31, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            text-align: center;
+            min-width: 110px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .timer-box .time-left {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: -1px;
+        }
+
+        .timer-box .time-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            color: var(--text-real-muted);
+            letter-spacing: 1px;
+            margin-top: 0.15rem;
+        }
+
+        /* Center Grid: Panel Management & Requests */
+        .panel-container {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            border-right: 1px solid var(--border-color);
+            background-color: rgba(7,7,10,0.4);
+            overflow-y: auto;
+            animation: fadeIn 0.6s var(--transition-smooth) 0.2s both;
+        }
+
+        .panel-grid, .request-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.3s var(--transition-smooth);
+            animation: cardAppear 0.4s var(--transition-smooth) both;
+        }
+
+        .panel-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.15);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .panel-card.active-speaker {
+            border-color: var(--accent-glow);
+            background: radial-gradient(circle at left, var(--bg-accent) 0%, var(--bg-card) 100%);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .panel-user-details {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .panel-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--bg-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s var(--transition-smooth);
+        }
+
+        .panel-card:hover .panel-avatar {
+            transform: scale(1.05);
+        }
+
+        .panel-meta .p-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .panel-meta .p-role {
+            font-size: 0.75rem;
+            color: var(--text-real-muted);
+            font-weight: 500;
+            margin-top: 0.1rem;
+        }
+
+        .dot-menu-trigger {
+            background: transparent;
+            border: none;
+            color: var(--text-real-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .dot-menu-trigger:hover {
+            color: var(--text-main);
+            background: var(--bg-accent);
+        }
+
+        /* Toggle Component Engine styling */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #242433; transition: .3s var(--transition-smooth); border-radius: 22px;
+            border: 1px solid var(--border-color);
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+            background-color: #94a3b8; transition: .3s var(--transition-smooth); border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent-glow); border-color: var(--accent-glow); }
+        input:checked + .slider:before { transform: translateX(18px); background-color: var(--bg-main); }
+
+        /* Dynamic Context Menus */
+        .card-dropdown-menu {
+            position: fixed;
+            background: #11111a;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            width: 190px;
+            overflow: hidden;
+            animation: menuSpawn 0.2s var(--transition-smooth) both;
+        }
+
+        .card-dropdown-menu button {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 0.85rem 1.25rem;
+            text-align: left;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .card-dropdown-menu button:hover {
+            background: var(--bg-accent);
+        }
+
+        .card-dropdown-menu button.danger:hover {
+            background: var(--red-alert);
+            color: #fff;
+        }
+
+        .user-mgmt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            overflow-y: auto;
+            max-height: 45vh;
+        }
+
+        .mgmt-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .mgmt-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: var(--bg-accent);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-main);
+        }
+
+        .icon-btn.accept { color: var(--green-success); border-color: rgba(16, 185, 129, 0.2); }
+        .icon-btn.muted { color: var(--red-alert); border-color: rgba(244, 63, 94, 0.2); }
+
+        /* Intercept Overlay Alert Banner Notification */
+        #intercept-toast-notification {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-20px);
+            background: #11111a; border: 1px solid var(--red-alert); color: white; padding: 1rem 1.75rem;
+            border-radius: 10px; font-weight: 700; font-size: 0.85rem; z-index: 99999;
+            box-shadow: 0 16px 36px rgba(0,0,0,0.6); display: none;
+            align-items: center; gap: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
+            animation: toastIn 0.3s var(--transition-smooth) both;
+        }
+
+        /* Right Side: Streaming Chat Component */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            height: 100%;
+            animation: fadeIn 0.6s var(--transition-smooth) 0.3s both;
+        }
+
+        .chat-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-feed {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+
+        .chat-msg {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+            position: relative;
+            animation: chatMessageAppear 0.3s var(--transition-smooth) both;
+        }
+
+        .chat-content-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            flex: 1;
+        }
+
+        .chat-msg .user {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-real-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            letter-spacing: 0.2px;
+        }
+
+        .chat-msg .user.mod { color: var(--accent-glow); }
+        .chat-msg .body { font-size: 0.9rem; line-height: 1.45; color: #e2e8f0; }
+
+        .chat-msg-delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--red-alert);
+            cursor: pointer;
+            padding: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            border-radius: 4px;
+        }
+
+        .chat-msg:hover .chat-msg-delete-btn {
+            opacity: 1;
+        }
+
+        .chat-input-wrapper {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background: rgba(5,5,8,0.5);
+        }
+
+        .chat-form { display: flex; gap: 0.75rem; }
+        .chat-form input {
+            flex: 1; background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 0.75rem 1.2rem; color: var(--text-main); font-size: 0.9rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        .chat-form input:focus {
+            border-color: var(--accent-glow);
+        }
+        .chat-form button {
+            background: var(--text-main); color: var(--bg-main); border: none;
+            padding: 0 1.25rem; border-radius: 8px; font-weight: 700; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .chat-form button:hover {
+            opacity: 0.9;
+        }
+
+        /* Entry Overlay */
+        #auth-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-main); z-index: 10000;
+            display: flex; align-items: center; justify-content: center; padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 3rem; border-radius: 16px; width: 100%; max-width: 420px;
+            display: flex; flex-direction: column; gap: 1.5rem;
+            box-shadow: 0 32px 64px rgba(0,0,0,0.6);
+            animation: scaleUp 0.5s var(--transition-smooth);
+        }
+
+        .auth-card h2 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 2px; text-align: center; font-weight: 900; }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-real-muted); letter-spacing: 1px; font-weight: 700; }
+        .form-group input {
+            background: var(--bg-main); border: 1px solid var(--border-color);
+            padding: 0.85rem 1rem; color: var(--text-main); border-radius: 8px; font-size: 0.95rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: var(--accent-glow); }
+
+        .auth-btn {
+            background: var(--text-main); color: var(--bg-main); border: none;
+            padding: 0.85rem; border-radius: 8px; font-weight: 700; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1.5px; width: 100%; text-align: center;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            transition: transform 0.2s;
+            font-size: 0.85rem;
+        }
+        .auth-btn:hover { transform: translateY(-1px); }
+
+        /* Countdown & Finale End Visual Overlays */
+        #countdown-layer {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5,5,8,0.95); z-index: 20000;
+            display: none; align-items: center; justify-content: center;
+            font-size: 12rem; font-weight: 950; letter-spacing: -4px;
+            color: var(--accent-glow);
+        }
+
+        #finale-animation-layer {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(5, 5, 8, 0.98); z-index: 25000;
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; color: #fff; text-align: center;
+        }
+
+        .finale-title {
+            font-size: 4.5rem; font-weight: 900; letter-spacing: 6px;
+            text-transform: uppercase; margin-bottom: 1rem;
+            animation: glitch 0.6s infinite;
+        }
+
+        .finale-sub {
+            font-size: 1.1rem; color: var(--text-real-muted); letter-spacing: 3px;
+            text-transform: uppercase; font-weight: 600;
+        }
+
+        /* Animation System Core Keyframes */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes menuSpawn { from { opacity: 0; transform: scale(0.95) translateY(-10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes cardAppear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes chatMessageAppear { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.6; box-shadow: 0 0 12px var(--accent-glow); }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 24px var(--accent-glow); }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: none; }
+            20% { transform: translate(-3px, 2px); text-shadow: 2px -2px var(--red-alert), -2px 2px var(--accent-glow); }
+            40% { transform: translate(3px, -2px); text-shadow: -2px 2px var(--red-alert), 2px -2px var(--accent-glow); }
+            60% { transform: translate(-2px, -2px); text-shadow: none; }
+            80% { transform: translate(2px, 2px); text-shadow: 1px -1px var(--red-alert), -1px 1px var(--accent-glow); }
+            100% { transform: translate(0); text-shadow: none; }
+        }
+
+        .countdown-pulse { animation: scalePulse 1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        @keyframes scalePulse {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        .clear-chat-header-btn {
+            background: var(--bg-accent); border: 1px solid var(--border-color);
+            color: var(--red-alert); padding: 8px; border-radius: 6px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .clear-chat-header-btn:hover {
+            background: var(--red-alert); color: #ffffff; border-color: var(--red-alert);
+        }
+
+        /* Lockout Overlays */
+        .lockout-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 999999; display: none; justify-content: center; align-items: center;
+            flex-direction: column; text-align: center; padding: 2rem; backdrop-filter: blur(20px);
+        }
+        #disconnect-overlay { background-color: rgba(5, 5, 8, 0.98); border: 3px solid var(--warning-gold); }
+        #ban-overlay { background-color: rgba(5, 2, 2, 0.99); border: 3px solid var(--red-alert); }
+        .lockout-icon { font-size: 5rem; margin-bottom: 1.5rem; }
+        .lockout-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .lockout-message { font-size: 1.05rem; color: var(--text-real-muted); max-width: 520px; line-height: 1.6; margin-bottom: 2rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Lockout Screens -->
+    <div id="disconnect-overlay" class="lockout-screen">
+        <div class="lockout-icon">⚠️</div>
+        <div class="lockout-title" style="color: var(--warning-gold);">Connection Terminated</div>
+        <div class="lockout-message">You have been disconnected from this session by the host operator.</div>
+        <button class="auth-btn" id="btn-reconnect-fallback" style="max-width: 220px; background: var(--warning-gold); color: #000;">Return to Login</button>
+    </div>
+
+    <div id="ban-overlay" class="lockout-screen">
+        <div class="lockout-icon">🚫</div>
+        <div class="lockout-title" style="color: var(--red-alert);">Permanently Banned</div>
+        <div class="lockout-message">Your credentials have been blacklisted. Access to this room dashboard is prohibited.</div>
+    </div>
+
+    <!-- System Intercept Toast Alert -->
+    <div id="intercept-toast-notification">
+        <i data-lucide="alert-triangle" style="width:18px; height:18px; color:var(--red-alert)"></i>
+        <span id="intercept-toast-text">Alert Intercepted</span>
+    </div>
+
+    <!-- Active Structural Layers -->
+    <div id="countdown-layer">3</div>
+    <div id="finale-animation-layer">
+        <div class="finale-title">Showdown Complete</div>
+        <div class="finale-sub">The Host has wrapped up the segment</div>
+    </div>
+
+    <!-- Dynamic Context Dropdown Menu Component -->
+    <div id="card-context-menu" class="card-dropdown-menu">
+        <button id="ctx-btn-mute" style="display: none;"><i data-lucide="mic-off" style="width:14px; height:14px;"></i>Toggle Mute</button>
+        <button id="ctx-btn-wrap" style="display: none;"><i data-lucide="square" style="width:14px; height:14px;"></i>Wrap Up Early</button>
+        <button id="ctx-btn-kick" class="danger"><i data-lucide="user-x" style="width:14px; height:14px;"></i>Disconnect</button>
+        <button id="ctx-btn-ban" class="danger"><i data-lucide="ban" style="width:14px; height:14px;"></i>Ban User</button>
+    </div>
+
+    <!-- Custom Modal Confirmation Intercept Box -->
+    <div id="custom-confirm-modal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(5,5,8,0.85); backdrop-filter: blur(8px); z-index: 50000; display: none; justify-content: center; align-items: center; padding: 1.5rem;">
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 2.5rem; border-radius: 14px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 1.25rem; box-shadow: 0 24px 48px rgba(0,0,0,0.5);">
+            <div id="confirm-title" style="font-weight: 800; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">Control Action</div>
+            <div id="confirm-message" style="color: var(--text-real-muted); font-size: 0.9rem; line-height: 1.55;">Are you sure you want to proceed?</div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                <button id="confirm-btn-yes" class="auth-btn" style="background: var(--red-alert); color: white; padding: 0.65rem;">Confirm</button>
+                <button id="confirm-btn-no" class="auth-btn" style="background: var(--bg-accent); color: white; border: 1px solid var(--border-color); padding: 0.65rem;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Flow Card Interface -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <h2>Showdown Login</h2>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login-username" placeholder="Enter username" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>6-Digit PIN Code</label>
+                <input type="password" id="login-password" placeholder="••••••" maxlength="6" autocomplete="off">
+            </div>
+            <button class="auth-btn" id="btn-login-submit">Login <i data-lucide="log-in" style="width:16px; height:16px;"></i></button>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-dot"></div>
+            <div class="logo-text">Messy Showdown</div>
+        </div>
+        <div class="header-right-controls">
+            <div class="host-config" id="host-controls" style="display: none;">
+                <div class="config-group">
+                    <label for="round-timer">Speech Limit</label>
+                    <input type="number" id="round-timer" value="60" min="5" max="300">
+                    <span style="font-size: 0.75rem; color: var(--text-real-muted); font-weight: 600;">s</span>
+                </div>
+                <button class="auth-btn" id="btn-start-showtime" style="padding: 0.45rem 1.25rem; font-size: 0.75rem; width: auto; background: var(--text-main); color: var(--bg-main);">Start Showtime <i data-lucide="play" style="width:12px; height:12px; margin-left: 2px;"></i></button>
+            </div>
+            <div id="user-identity-badge" style="font-size: 0.8rem; color: var(--accent-glow); font-weight: 700; background: rgba(56,189,248,0.06); padding: 0.5rem 0.85rem; border-radius: 6px; border: 1px solid rgba(56,189,248,0.12);"></div>
+            <button class="gear-btn" id="btn-toggle-settings" style="display: none;">
+                <i data-lucide="settings" style="width:18px; height:18px;"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Host Management Configurations Panel Layout View -->
+    <div class="settings-full-overlay" id="host-settings-sidebar">
+        <div class="settings-dashboard">
+            <div class="settings-top-nav">
+                <div class="section-label" style="font-size: 0.9rem; color: #fff;"><i data-lucide="sliders" style="width:18px; height:18px; color: var(--accent-glow);"></i> Showdown Host Configurations</div>
+                <button class="dot-menu-trigger" id="btn-close-settings" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; background: var(--bg-accent)">
+                    <i data-lucide="x" style="width:18px; height:18px;"></i>
+                </button>
+            </div>
+            
+            <div class="settings-grid-layout">
+                <div class="form-group" style="gap: 1.1rem; background: var(--bg-accent); padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border-color); height: fit-content;">
+                    <div class="section-label" style="margin-bottom: 0.25rem;"><i data-lucide="user-plus" style="width:14px; height:14px;"></i> Profile Operations</div>
+                    <input type="hidden" id="mgmt-user-key">
+                    <div class="form-group">
+                        <label>Display Name</label>
+                        <input type="text" id="mgmt-name" placeholder="Display Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="mgmt-username" placeholder="Username">
+                    </div>
+                    <div class="form-group">
+                        <label>6-Digit PIN</label>
+                        <input type="password" id="mgmt-password" placeholder="••••••" maxlength="6">
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                        <button class="auth-btn" id="btn-mgmt-save" style="padding: 0.65rem; font-size: 0.8rem; flex: 1;">Save User <i data-lucide="save" style="width:14px; height:14px;"></i></button>
+                        <button class="auth-btn" id="btn-mgmt-clear" style="padding: 0.65rem; font-size: 0.8rem; background: var(--bg-main); color:#fff; border: 1px solid var(--border-color); width: auto;">Clear</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="section-label"><i data-lucide="users" style="width:14px; height:14px;"></i> Account Registry Directory</div>
+                    <div class="user-mgmt-list" id="mgmt-profiles-feed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workspace Interface Core Views -->
+    <main class="workspace" id="main-workspace">
+        <section class="stage-container">
+            <div class="section-label"><i data-lucide="tv" style="width:14px; height:14px;"></i> Spotlight Stage</div>
+            <div class="main-stage" id="dom-stage-wrapper">
+                <div class="video-placeholder">
+                    <button class="dot-menu-trigger" id="stage-dot-trigger" style="position: absolute; top: 1.25rem; right: 1.25rem; display: none; z-index: 5; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); padding: 8px;">
+                        <i data-lucide="more-vertical" style="width:16px; height:16px;"></i>
+                    </button>
+                    <div class="avatar-circle" id="stage-avatar">-</div>
+                    <div class="stage-overlay">
+                        <div class="speaker-info">
+                            <div class="name" id="stage-name">No Active Speaker</div>
+                            <div class="status" id="stage-status-text"><i data-lucide="mic" style="width:14px; height:14px; color: var(--green-success);"></i> Live Panelist</div>
+                        </div>
+                        <div class="timer-box" id="timer-box">
+                            <div class="time-left" id="time-display">00:00</div>
+                            <div class="time-label">Remaining</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="auth-btn" id="btn-request-panel" style="display: none; margin-top: auto; padding: 0.95rem; background: var(--bg-accent); color: #fff; border: 1px solid var(--border-color);">Join Panel Queue <i data-lucide="arrow-right" style="width:16px; height:16px;"></i></button>
+        </section>
+
+        <section class="panel-container">
+            <div>
+                <div class="section-label" style="margin-bottom: 0.85rem;"><i data-lucide="layers" style="width:14px; height:14px;"></i> Live Panel Status</div>
+                <div class="panel-grid" id="panel-list"></div>
+            </div>
+            
+            <div id="host-requests-wrapper" style="display: none;">
+                <div class="section-label" style="margin-bottom: 0.85rem;"><i data-lucide="user-check" style="width:14px; height:14px;"></i> Guest Requests</div>
+                <div class="request-list" id="request-list"></div>
+            </div>
+        </section>
+
+        <section class="chat-container">
+            <div class="chat-header">
+                <div class="section-label"><i data-lucide="message-square" style="width:14px; height:14px;"></i> Live Chat</div>
+                <button class="clear-chat-header-btn" id="btn-host-clear-chat" style="display: none;" title="Clear Entire Chat Logs">
+                    <i data-lucide="trash-2" style="width:14px; height:14px;"></i>
+                </button>
+            </div>
+            <div class="chat-feed" id="chat-feed"></div>
+            <div class="chat-input-wrapper">
+                <form class="chat-form" id="chat-form">
+                    <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off">
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Realtime Application Architecture Module Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, update, remove, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBcvHV48QueMyXSKEg64lOWxtkguBMrMHo",
+            authDomain: "messy-showdown.firebaseapp.com",
+            databaseURL: "https://messy-showdown-default-rtdb.firebaseio.com/",
+            projectId: "messy-showdown",
+            storageBucket: "messy-showdown.firebasestorage.app",
+            messagingSenderId: "458580644008",
+            appId: "1:458580644008:web:cc41a9f72db08ad79c729d"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app, "https://messy-showdown-default-rtdb.firebaseio.com/");
+
+        let localUser = { id: '', name: '', role: 'audience', username: '' };
+        let timerCountdown = null;
+        let localStream = null;
+        let globalRoomStatus = 'lobby';
+        
+        let currentMenuTarget = { firebaseKey: '', userId: '', name: '', isSpotlight: false, isViewer: false };
+
+        const chatRef = ref(db, 'room/chat');
+        const panelRef = ref(db, 'room/panelists');
+        const requestsRef = ref(db, 'room/requests');
+        const systemStateRef = ref(db, 'room/state');
+        const usersDatabaseRef = ref(db, 'users');
+        const bansRef = ref(db, 'room/banned');
+        const onlineUsersRef = ref(db, 'room/online');
+
+        function syncUIComponentsAndIcons() {
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        // Structural Alert Custom Dialog Modal Engine
+        function triggerCustomConfirm(title, message, callback) {
+            const modal = document.getElementById('custom-confirm-modal');
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            modal.style.display = 'flex';
+            
+            document.getElementById('confirm-btn-yes').onclick = () => {
+                modal.style.display = 'none';
+                callback(true);
+            };
+            document.getElementById('confirm-btn-no').onclick = () => {
+                modal.style.display = 'none';
+                callback(false);
+            };
+        }
+
+        onValue(usersDatabaseRef, (snap) => {
+            let adminExists = false;
+            if(snap.exists()) {
+                Object.values(snap.val()).forEach(profile => {
+                    if(profile.username.toLowerCase() === "hosthost") adminExists = true;
+                });
+            }
+            if(!adminExists) {
+                const adminPush = push(usersDatabaseRef);
+                set(adminPush, { name: "Host Operator", username: "hosthost", password: "999000", role: "host" });
+            }
+        }, { onlyOnce: true });
+
+        document.getElementById('btn-login-submit').addEventListener('click', () => {
+            const userIn = document.getElementById('login-username').value.trim();
+            const passIn = document.getElementById('login-password').value.trim();
+
+            if(!userIn || !passIn) { triggerInterceptWarning('Fill out all login fields.'); return; }
+
+            onValue(bansRef, (banSnap) => {
+                if(banSnap.exists() && Object.values(banSnap.val()).includes(userIn.toLowerCase())) {
+                    document.getElementById('ban-overlay').style.display = 'flex';
+                    return;
+                }
+
+                onValue(usersDatabaseRef, (userSnap) => {
+                    let authorized = false;
+                    if(userSnap.exists()) {
+                        Object.entries(userSnap.val()).forEach(([key, profile]) => {
+                            if(profile.username.toLowerCase() === userIn.toLowerCase() && profile.password === passIn) {
+                                authorized = true;
+                                localUser.id = key;
+                                localUser.name = profile.name;
+                                localUser.username = profile.username.toLowerCase();
+                                localUser.role = profile.role || 'audience';
+                            }
+                        });
+                    }
+
+                    if(!authorized) {
+                        triggerInterceptWarning('Invalid login credentials.');
+                        return;
+                    }
+
+                    set(ref(db, `room/kicked/${localUser.id}`), null).then(() => {
+                        executeRoomInitialization();
+                    });
+                }, { onlyOnce: true });
+            }, { onlyOnce: true });
+        });
+
+        function executeRoomInitialization() {
+            document.getElementById('user-identity-badge').innerText = `${localUser.name} (${localUser.role.toUpperCase()})`;
+            document.getElementById('auth-overlay').style.display = 'none';
+
+            // Check dynamic active presence node inside the room setup
+            const myPresenceRef = ref(db, `room/online/${localUser.id}`);
+            set(myPresenceRef, { name: localUser.name, username: localUser.username, role: localUser.role });
+            onDisconnect(myPresenceRef).remove();
+
+            if(localUser.role === 'host') {
+                document.getElementById('host-controls').style.display = 'flex';
+                document.getElementById('host-requests-wrapper').style.display = 'block';
+                document.getElementById('btn-toggle-settings').style.display = 'flex';
+                document.getElementById('btn-host-clear-chat').style.display = 'flex';
+                
+                document.getElementById('btn-host-clear-chat').onclick = () => {
+                    triggerCustomConfirm("Clear Chat Log", "Delete all text message logs from the screen?", (confirmed) => {
+                        if(confirmed) set(chatRef, null);
+                    });
+                };
+
+                document.getElementById('btn-toggle-settings').onclick = () => {
+                    document.getElementById('host-settings-sidebar').classList.add('open');
+                    syncUIComponentsAndIcons();
+                };
+                document.getElementById('btn-close-settings').onclick = () => {
+                    document.getElementById('host-settings-sidebar').classList.remove('open');
+                };
+                
+                document.getElementById('btn-start-showtime').addEventListener('click', hostTriggerShowtimeEngine);
+                initHostUserManagerListeners();
+            } else {
+                document.getElementById('btn-request-panel').style.display = 'block';
+                document.getElementById('btn-request-panel').addEventListener('click', handlePanelQueueAction);
+                
+                onValue(ref(db, `room/kicked/${localUser.id}`), (kickSnap) => {
+                    if(kickSnap.exists() && kickSnap.val() === true) {
+                        remove(myPresenceRef);
+                        document.getElementById('disconnect-overlay').style.display = 'flex';
+                    }
+                });
+            }
+
+            onValue(bansRef, (banSnap) => {
+                if(banSnap.exists() && Object.values(banSnap.val()).includes(localUser.username)) {
+                    remove(myPresenceRef);
+                    document.getElementById('disconnect-overlay').style.display = 'none';
+                    document.getElementById('ban-overlay').style.display = 'flex';
+                }
+            });
+
+            initDatabaseHooks();
+            setupMediaCapture();
+            setupContextMenuActions();
+            syncUIComponentsAndIcons();
+        }
+
+        async function setupMediaCapture() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            } catch (err) {
+                console.warn("Audio hardware capture error:", err);
+            }
+        }
+
+        function triggerInterceptWarning(text) {
+            const toast = document.getElementById('intercept-toast-notification');
+            document.getElementById('intercept-toast-text').innerText = text;
+            toast.style.display = 'flex';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        function initHostUserManagerListeners() {
+            const nameInput = document.getElementById('mgmt-name');
+            const userInput = document.getElementById('mgmt-username');
+            const passInput = document.getElementById('mgmt-password');
+            const keyInput = document.getElementById('mgmt-user-key');
+
+            document.getElementById('btn-mgmt-save').onclick = () => {
+                const n = nameInput.value.trim();
+                const u = userInput.value.trim().toLowerCase();
+                const p = passInput.value.trim();
+                if(!n || !u || !p) { triggerInterceptWarning('Fill out all fields'); return; }
+
+                if(keyInput.value) {
+                    update(ref(db, `users/${keyInput.value}`), { name: n, username: u, password: p });
+                } else {
+                    const newRef = push(usersDatabaseRef);
+                    set(newRef, { name: n, username: u, password: p, role: 'audience' });
+                }
+                clearMgmtForm();
+            };
+
+            document.getElementById('btn-mgmt-clear').onclick = clearMgmtForm;
+
+            function clearMgmtForm() {
+                nameInput.value = ''; userInput.value = ''; passInput.value = ''; keyInput.value = '';
+                document.getElementById('btn-mgmt-save').innerHTML = 'Save User <i data-lucide="save" style="width:14px; height:14px;"></i>';
+                syncUIComponentsAndIcons();
+            }
+
+            onValue(usersDatabaseRef, (snapshot) => {
+                const container = document.getElementById('mgmt-profiles-feed');
+                container.innerHTML = '';
+                if(!snapshot.exists()) return;
+
+                Object.entries(snapshot.val()).forEach(([key, profile]) => {
+                    const row = document.createElement('div');
+                    row.className = 'mgmt-card';
+                    row.innerHTML = `
+                        <div>
+                            <strong>${profile.name}</strong> <span style="color:var(--text-real-muted)">@${profile.username}</span>
+                        </div>
+                        <div class="mgmt-actions">
+                            <button class="icon-btn edit-trigger" style="width:28px; height:28px;"><i data-lucide="edit-3" style="width:14px; height:14px;"></i></button>
+                            <button class="icon-btn remove-trigger danger" style="width:28px; height:28px; color:var(--red-alert);"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button>
+                        </div>
+                    `;
+
+                    row.querySelector('.edit-trigger').onclick = () => {
+                        nameInput.value = profile.name;
+                        userInput.value = profile.username;
+                        passInput.value = profile.password;
+                        keyInput.value = key;
+                        document.getElementById('btn-mgmt-save').innerHTML = 'Update User <i data-lucide="check" style="width:14px; height:14px;"></i>';
+                        syncUIComponentsAndIcons();
+                    };
+
+                    row.querySelector('.remove-trigger').onclick = () => {
+                        if(profile.username === "hosthost") { triggerInterceptWarning("Master admin hook profile cannot be removed."); return; }
+                        triggerCustomConfirm("Delete Profile", `Completely remove user profile ${profile.name}?`, (confirmed) => {
+                            if(confirmed) remove(ref(db, `users/${key}`));
+                        });
+                    };
+
+                    container.appendChild(row);
+                });
+                syncUIComponentsAndIcons();
+            });
+        }
+
+        function initDatabaseHooks() {
+            onValue(chatRef, (snapshot) => {
+                const feed = document.getElementById('chat-feed');
+                feed.innerHTML = '';
+                if(snapshot.exists()) {
+                    Object.entries(snapshot.val()).forEach(([key, msg]) => {
+                        const msgNode = document.createElement('div');
+                        msgNode.className = 'chat-msg';
+                        msgNode.innerHTML = `
+                            <div class="chat-content-block">
+                                <div class="user ${msg.role === 'host' ? 'mod' : ''}">
+                                    ${msg.role === 'host' ? '<i data-lucide="shield" style="width:12px; height:12px; color:var(--red-alert);"></i> ' : ''}${msg.user}
+                                </div>
+                                <div class="body">${msg.body}</div>
+                            </div>
+                            ${localUser.role === 'host' ? `
+                                <button class="chat-msg-delete-btn" data-key="${key}">
+                                    <i data-lucide="trash" style="width:14px; height:14px;"></i>
+                                </button>
+                            ` : ''}
+                        `;
+                        if(localUser.role === 'host') {
+                            msgNode.querySelector('.chat-msg-delete-btn').onclick = () => { remove(ref(db, `room/chat/${key}`)); };
+                        }
+                        feed.appendChild(msgNode);
+                    });
+                    feed.scrollTop = feed.scrollHeight;
+                    syncUIComponentsAndIcons();
+                }
+            });
+
+            onValue(systemStateRef, (snapshot) => {
+                if(!snapshot.exists()) return;
+                const state = snapshot.val();
+                globalRoomStatus = state.status || 'lobby';
+                const stageDot = document.getElementById('stage-dot-trigger');
+                const stageWrapper = document.getElementById('dom-stage-wrapper');
+                
+                if(state.activeSpeakerName && state.status === 'active') {
+                    document.getElementById('stage-name').innerText = state.activeSpeakerName;
+                    document.getElementById('stage-avatar').innerText = state.activeSpeakerName.substring(0,2).toUpperCase();
+                    stageWrapper.classList.add('active-host-speaking');
+                    
+                    if(localUser.role === 'host') {
+                        stageDot.style.display = 'flex';
+                        stageDot.onclick = (e) => {
+                            e.stopPropagation();
+                            triggerDotContextMenu(e, state.activeSpeakerFirebaseKey, state.activeSpeakerId, state.activeSpeakerName, true, false);
+                        };
+                    }
+                } else {
+                    document.getElementById('stage-name').innerText = "No Active Speaker";
+                    document.getElementById('stage-avatar').innerText = "-";
+                    stageWrapper.classList.remove('active-host-speaking');
+                    stageDot.style.display = 'none';
+                }
+
+                const mins = Math.floor(state.timeLeft / 60);
+                const secs = state.timeLeft % 60;
+                document.getElementById('time-display').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                if(state.status === 'countdown') triggerCountdownAnimationSequence();
+                if(state.status === 'finished_animation') triggerEndShowtimeAnimationSequence();
+
+                if(localUser.role === 'host' && state.activeSpeakerId && state.status === 'active' && !timerCountdown) {
+                    startHostCountdownEngine();
+                }
+            });
+
+            // FIXED: Hooking into room/online presence instead of permanent user table to solve image_6374c5.png issue
+            onValue(onlineUsersRef, (onlineSnap) => {
+                const liveConnectedViewers = onlineSnap.exists() ? onlineSnap.val() : {};
+
+                onValue(panelRef, (panelSnap) => {
+                    const panelList = document.getElementById('panel-list');
+                    panelList.innerHTML = '';
+                    
+                    const activePanelistIds = [];
+                    
+                    if(panelSnap.exists()) {
+                        Object.entries(panelSnap.val()).forEach(([key, person]) => {
+                            activePanelistIds.push(person.id);
+                            const card = document.createElement('div');
+                            card.className = `panel-card ${person.isActive ? 'active-speaker' : ''}`;
+                            
+                            handleMicrophoneHardwareState(person);
+
+                            card.innerHTML = `
+                                <div class="panel-user-details">
+                                    <div class="panel-avatar" style="border-color: var(--green-success); color: var(--green-success);">${person.name.substring(0,2).toUpperCase()}</div>
+                                    <div class="panel-meta">
+                                        <div class="p-name">${person.name}</div>
+                                        <div class="p-role" style="color:var(--green-success)">Panel Speaker</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:0.75rem;">
+                                    ${localUser.role === 'host' ? `
+                                        <button class="icon-btn request-unmute-btn" style="width:28px; height:28px; border-color:${person.muted ? 'var(--border-color)' : 'var(--green-success)'}">
+                                            <i data-lucide="${person.muted ? 'mic-off' : 'mic'}" style="width:14px; height:14px; color:${person.muted ? 'var(--red-alert)' : 'var(--green-success)'}"></i>
+                                        </button>
+                                        <label class="switch">
+                                            <input type="checkbox" class="toggle-active-speaker" ${person.isActive ? 'checked' : ''}>
+                                            <span class="slider"></span>
+                                        </label>
+                                        <button class="dot-menu-trigger card-menu-btn" data-key="${key}" data-uid="${person.id}" data-name="${person.name}"><i data-lucide="more-vertical" style="width:16px; height:16px;"></i></button>
+                                    ` : `
+                                        <i data-lucide="${person.muted ? 'mic-off' : 'mic'}" style="width:16px; height:16px; color:${person.muted ? 'var(--red-alert)':'var(--green-success)'}"></i>
+                                    `}
+                                </div>
+                            `;
+                            
+                            if(localUser.role === 'host') {
+                                card.querySelector('.request-unmute-btn').onclick = (e) => {
+                                    e.stopPropagation();
+                                    if(globalRoomStatus === 'active') {
+                                        triggerInterceptWarning("Cannot unmute others during a live performance!");
+                                        return;
+                                    }
+                                    update(ref(db, `room/panelists/${key}`), { muted: !person.muted });
+                                };
+
+                                card.querySelector('.toggle-active-speaker').onchange = (e) => {
+                                    if(e.target.checked) {
+                                        executeSpotlightRouting(key, person);
+                                    } else {
+                                        if(person.isActive) triggerGlobalWrapUpAction();
+                                    }
+                                };
+
+                                card.querySelector('.card-menu-btn').onclick = (e) => {
+                                    e.stopPropagation();
+                                    triggerDotContextMenu(e, key, person.id, person.name, false, false);
+                                };
+                            }
+                            panelList.appendChild(card);
+                        });
+                    }
+
+                    // Dynamically build active viewers solely from connected active sessions
+                    Object.entries(liveConnectedViewers).forEach(([uid, profile]) => {
+                        if(!activePanelistIds.includes(uid) && profile.role !== 'host') {
+                            const card = document.createElement('div');
+                            card.className = 'panel-card';
+                            card.innerHTML = `
+                                <div class="panel-user-details">
+                                    <div class="panel-avatar" style="border-color: rgba(255,255,255,0.05); color: var(--text-real-muted);">${profile.name.substring(0,2).toUpperCase()}</div>
+                                    <div class="panel-meta">
+                                        <div class="p-name">${profile.name}</div>
+                                        <div class="p-role">Watching Showdown</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:0.5rem;">
+                                    ${localUser.role === 'host' ? `
+                                        <button class="dot-menu-trigger viewer-menu-btn"><i data-lucide="more-vertical" style="width:16px; height:16px;"></i></button>
+                                    ` : `
+                                        <i data-lucide="eye" style="width:14px; height:14px; color:var(--text-real-muted)"></i>
+                                    `}
+                                </div>
+                            `;
+                            if(localUser.role === 'host') {
+                                card.querySelector('.viewer-menu-btn').onclick = (e) => {
+                                    e.stopPropagation();
+                                    triggerDotContextMenu(e, '', uid, profile.name, false, true);
+                                };
+                            }
+                            panelList.appendChild(card);
+                        }
+                    });
+
+                    syncUIComponentsAndIcons();
+                });
+            });
+
+            onValue(requestsRef, (snapshot) => {
+                const reqContainer = document.getElementById('request-list');
+                reqContainer.innerHTML = '';
+                if(!snapshot.exists() || localUser.role !== 'host') return;
+
+                Object.entries(snapshot.val()).forEach(([key, req]) => {
+                    const row = document.createElement('div');
+                    row.className = 'panel-card';
+                    row.innerHTML = `
+                        <div class="panel-user-details">
+                            <div class="panel-avatar">${req.name.substring(0,2).toUpperCase()}</div>
+                            <div class="p-name" style="font-size:0.875rem; margin-left:0.75rem;">${req.name}</div>
+                        </div>
+                        <div class="action-btns">
+                            <button class="icon-btn accept btn-action-accept" data-key="${key}" data-id="${req.id}" data-name="${req.name}"><i data-lucide="check" style="width:16px; height:16px;"></i></button>
+                            <button class="icon-btn muted btn-action-reject" data-key="${key}"><i data-lucide="x" style="width:16px; height:16px;"></i></button>
+                        </div>
+                    `;
+                    
+                    row.querySelector('.btn-action-accept').onclick = (e) => {
+                        e.stopPropagation();
+                        acceptGuestRow(key, req.id, req.name);
+                    };
+                    row.querySelector('.btn-action-reject').onclick = (e) => {
+                        e.stopPropagation();
+                        remove(ref(db, `room/requests/${key}`));
+                    };
+                    reqContainer.appendChild(row);
+                });
+                syncUIComponentsAndIcons();
+            });
+        }
+
+        function triggerDotContextMenu(e, firebaseKey, userId, name, isSpotlight, isViewer) {
+            currentMenuTarget = { firebaseKey, userId, name, isSpotlight, isViewer };
+            const menu = document.getElementById('card-context-menu');
+            const wrapBtn = document.getElementById('ctx-btn-wrap');
+            const muteBtn = document.getElementById('ctx-btn-mute');
+
+            wrapBtn.style.display = isSpotlight ? 'flex' : 'none';
+            muteBtn.style.display = (!isSpotlight && !isViewer) ? 'flex' : 'none';
+            
+            menu.style.top = `${e.clientY + 5}px`;
+            menu.style.left = `${e.clientX - 140}px`;
+            menu.style.display = 'flex';
+            syncUIComponentsAndIcons();
+        }
+
+        function setupContextMenuActions() {
+            document.getElementById('ctx-btn-mute').onclick = () => {
+                if(!currentMenuTarget.firebaseKey) return;
+                const path = ref(db, `room/panelists/${currentMenuTarget.firebaseKey}/muted`);
+                let currentMuteState = false;
+                onValue(path, (snap) => { currentMuteState = snap.val() || false; }, { onlyOnce: true });
+                update(ref(db, `room/panelists/${currentMenuTarget.firebaseKey}`), { muted: !currentMuteState });
+            };
+
+            document.getElementById('ctx-btn-wrap').onclick = () => { triggerGlobalWrapUpAction(); };
+
+            document.getElementById('ctx-btn-kick').onclick = () => {
+                if(!currentMenuTarget.userId) return;
+                triggerCustomConfirm("Disconnect Viewer", `Sever stream workspace access for ${currentMenuTarget.name}?`, (confirmed) => {
+                    if(confirmed) {
+                        if(currentMenuTarget.isSpotlight) triggerGlobalWrapUpAction();
+                        if(currentMenuTarget.firebaseKey) remove(ref(db, `room/panelists/${currentMenuTarget.firebaseKey}`));
+                        set(ref(db, `room/kicked/${currentMenuTarget.userId}`), true);
+                    }
+                });
+            };
+
+            document.getElementById('ctx-btn-ban').onclick = () => {
+                if(!currentMenuTarget.userId) return;
+                triggerCustomConfirm("Perma Ban User", `Permanently blacklist account registry and lock out ${currentMenuTarget.name}?`, (confirmed) => {
+                    if(confirmed) {
+                        onValue(ref(db, `users/${currentMenuTarget.userId}/username`), (snap) => {
+                            if(snap.exists()) {
+                                const newBan = push(bansRef);
+                                set(newBan, snap.val().toLowerCase());
+                            }
+                        }, { onlyOnce: true });
+
+                        if(currentMenuTarget.isSpotlight) triggerGlobalWrapUpAction();
+                        if(currentMenuTarget.firebaseKey) remove(ref(db, `room/panelists/${currentMenuTarget.firebaseKey}`));
+                    }
+                });
+            };
+
+            document.addEventListener('click', () => {
+                document.getElementById('card-context-menu').style.display = 'none';
+            });
+        }
+
+        document.getElementById('btn-reconnect-fallback').onclick = () => {
+            document.getElementById('disconnect-overlay').style.display = 'none';
+            document.getElementById('auth-overlay').style.display = 'flex';
+            document.getElementById('login-username').value = localUser.username;
+            document.getElementById('login-password').value = '';
+            localUser = { id: '', name: '', role: 'audience', username: '' };
+        };
+
+        function handleMicrophoneHardwareState(personRecord) {
+            if(personRecord.id === localUser.id && localStream) {
+                onValue(systemStateRef, (snap) => {
+                    const roomState = snap.val().status;
+                    const tracks = localStream.getAudioTracks();
+                    if(tracks.length > 0) {
+                        tracks[0].enabled = (roomState === 'lobby') ? true : !personRecord.muted;
+                    }
+                }, { onlyOnce: true });
+            }
+        }
+
+        function startHostCountdownEngine() {
+            clearInterval(timerCountdown);
+            timerCountdown = setInterval(() => {
+                let currentTimeLeft = 0;
+                onValue(ref(db, 'room/state/timeLeft'), (snap) => { currentTimeLeft = snap.val() || 0; }, { onlyOnce: true });
+                
+                if(currentTimeLeft <= 1) {
+                    clearInterval(timerCountdown);
+                    timerCountdown = null;
+                    triggerGlobalWrapUpAction();
+                } else {
+                    update(systemStateRef, { timeLeft: currentTimeLeft - 1 });
+                }
+            }, 1000);
+        }
+
+        function hostTriggerShowtimeEngine() { update(systemStateRef, { status: 'countdown' }); }
+
+        function triggerCountdownAnimationSequence() {
+            const layer = document.getElementById('countdown-layer');
+            layer.style.display = 'flex';
+            let count = 3;
+            layer.innerText = count;
+            layer.className = "countdown-pulse";
+
+            const interval = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    layer.innerText = count;
+                } else if (count === 0) {
+                    layer.innerText = "SHOWDOWN!";
+                } else {
+                    clearInterval(interval);
+                    layer.style.display = 'none';
+                    if(localUser.role === 'host') {
+                        update(systemStateRef, { status: 'active' });
+                        onValue(panelRef, (snap) => {
+                            if(snap.exists()) {
+                                const keys = Object.keys(snap.val());
+                                executeSpotlightRouting(keys[0], snap.val()[keys[0]]);
+                            }
+                        }, { onlyOnce: true });
+                    }
+                }
+            }, 1000);
+        }
+
+        function triggerEndShowtimeAnimationSequence() {
+            const finaleLayer = document.getElementById('finale-animation-layer');
+            finaleLayer.style.display = 'flex';
+            setTimeout(() => {
+                finaleLayer.style.display = 'none';
+                if(localUser.role === 'host') update(systemStateRef, { status: 'lobby' });
+            }, 4000);
+        }
+
+        function executeSpotlightRouting(firebaseKey, panelistData) {
+            const maxVal = parseInt(document.getElementById('round-timer').value, 10) || 60;
+            onValue(panelRef, (snap) => {
+                if(snap.exists()) {
+                    Object.keys(snap.val()).forEach(k => {
+                        update(ref(db, `room/panelists/${k}`), { muted: k !== firebaseKey, isActive: k === firebaseKey });
+                    });
+                }
+            }, { onlyOnce: true });
+
+            update(systemStateRef, {
+                activeSpeakerId: panelistData.id,
+                activeSpeakerFirebaseKey: firebaseKey,
+                activeSpeakerName: panelistData.name,
+                timeLeft: maxVal,
+                currentTimerMax: maxVal
+            });
+        }
+
+        function triggerGlobalWrapUpAction() {
+            clearInterval(timerCountdown);
+            timerCountdown = null;
+            let currentActiveKey = '';
+            onValue(ref(db, 'room/state/activeSpeakerFirebaseKey'), (snap) => { currentActiveKey = snap.val(); }, { onlyOnce: true });
+
+            if(!currentActiveKey) return;
+
+            onValue(panelRef, (snap) => {
+                if(snap.exists()) {
+                    const keys = Object.keys(snap.val());
+                    const currentIndex = keys.indexOf(currentActiveKey);
+                    
+                    if(currentIndex !== -1 && currentIndex + 1 < keys.length) {
+                        const nextKey = keys[currentIndex + 1];
+                        executeSpotlightRouting(nextKey, snap.val()[nextKey]);
+                    } else {
+                        update(systemStateRef, {
+                            activeSpeakerId: '', activeSpeakerFirebaseKey: '', activeSpeakerName: 'Showdown Finished',
+                            timeLeft: 0, status: 'finished_animation'
+                        });
+                        Object.keys(snap.val()).forEach(k => {
+                            update(ref(db, `room/panelists/${k}`), { muted: false, isActive: false });
+                        });
+                    }
+                }
+            }, { onlyOnce: true });
+        }
+
+        function handlePanelQueueAction() {
+            const newRequestRef = push(requestsRef);
+            set(newRequestRef, { id: localUser.id, name: localUser.name, timestamp: Date.now() });
+            document.getElementById('btn-request-panel').innerText = "In Queue - Waiting For Host...";
+            document.getElementById('btn-request-panel').disabled = true;
+        }
+
+        function acceptGuestRow(key, userId, userName) {
+            const newPanelistRef = push(panelRef);
+            set(newPanelistRef, { id: userId, name: userName, muted: false, isActive: false })
+            .then(() => { remove(ref(db, `room/requests/${key}`)); });
+        }
+
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            if(!input.value.trim()) return;
+
+            const newMsgRef = push(chatRef);
+            set(newMsgRef, { user: localUser.name, role: localUser.role, body: input.value.trim(), timestamp: Date.now() });
+            input.value = '';
+        });
+    </script>
+</body>
+</html>
